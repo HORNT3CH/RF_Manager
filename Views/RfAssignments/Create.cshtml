@@ -1,0 +1,63 @@
+﻿@model RF_Manager.ViewModels.RfAssignmentCreateViewModel
+
+@{
+    ViewData["Title"] = "New RF Assignment";
+}
+
+<div class="container py-4">
+    <div class="card page-header-card mb-4">
+        <div class="card-body">
+            <h2 class="page-title">New RF Assignment</h2>
+            <p class="page-subtitle">Assign an active RF unit to a motor.</p>
+        </div>
+    </div>
+
+    <div class="card form-card">
+        <div class="card-body p-4">
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="RfUnitId" class="form-label"></label>
+                        <select asp-for="RfUnitId" asp-items="Model.RfUnits" class="form-select">
+                            <option value="">-- Select RF Unit --</option>
+                        </select>
+                        <span asp-validation-for="RfUnitId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="MotorId" class="form-label"></label>
+                        <select asp-for="MotorId" asp-items="Model.Motors" class="form-select">
+                            <option value="">-- Select Motor --</option>
+                        </select>
+                        <span asp-validation-for="MotorId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="AssignmentDate" class="form-label"></label>
+                        <input asp-for="AssignmentDate" class="form-control" type="date" />
+                        <span asp-validation-for="AssignmentDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="4" placeholder="Optional notes about the assignment"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Save Assignment</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

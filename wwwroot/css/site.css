@@ -1,0 +1,68 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.page-header-card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 0.5rem 1rem rgba(0,0,0,.08);
+    background: linear-gradient(135deg, #ffffff, #f8f9fa);
+}
+
+.section-card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 0.35rem 1rem rgba(0,0,0,.06);
+}
+
+.table-modern thead th {
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-soft {
+    padding: 0.5em 0.8em;
+    font-size: 0.85rem;
+    border-radius: 999px;
+}
+
+.action-btns .btn {
+    margin-right: .35rem;
+    margin-bottom: .35rem;
+}
+
+.form-card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 0.35rem 1rem rgba(0,0,0,.06);
+}
+
+.page-title {
+    font-weight: 700;
+    margin-bottom: .25rem;
+}
+
+.page-subtitle {
+    color: #6c757d;
+    margin-bottom: 0;
+}

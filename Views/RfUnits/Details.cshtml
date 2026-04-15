@@ -1,0 +1,51 @@
+﻿@model RF_Manager.Models.RfUnit
+
+@{
+    ViewData["Title"] = "RF Unit Details";
+}
+
+<div class="container py-4">
+    <div class="card page-header-card mb-4">
+        <div class="card-body">
+            <h2 class="page-title">RF Unit Details</h2>
+            <p class="page-subtitle">View RF unit information and current status.</p>
+        </div>
+    </div>
+
+    <div class="card section-card">
+        <div class="card-body p-4">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div><strong>RF Number:</strong> @Model.RfNumber</div>
+                </div>
+                <div class="col-md-6">
+                    <div><strong>IP Address:</strong> @Model.IpAddress</div>
+                </div>
+                <div class="col-md-6">
+                    <div><strong>Serial Number:</strong> @Model.SerialNumber</div>
+                </div>
+                <div class="col-md-6">
+                    <div><strong>Screen Size:</strong> @Model.ScreenSize</div>
+                </div>
+                <div class="col-md-6">
+                    <div><strong>Status:</strong> @Model.Status</div>
+                </div>
+                <div class="col-md-6">
+                    <div><strong>Equipment Type:</strong> @Model.EquipmentType</div>
+                </div>
+                <div class="col-md-6">
+                    <div><strong>Assigned:</strong> @(Model.IsAssigned ? "Yes" : "No")</div>
+                </div>
+                <div class="col-12">
+                    <div><strong>Comments:</strong></div>
+                    <div class="mt-2 p-3 bg-light rounded">@Model.Comments</div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+                <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+            </div>
+        </div>
+    </div>
+</div>

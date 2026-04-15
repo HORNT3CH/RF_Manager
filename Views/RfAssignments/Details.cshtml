@@ -1,0 +1,42 @@
+﻿@model RF_Manager.Models.RfAssignment
+
+@{
+    ViewData["Title"] = "Assignment Details";
+}
+
+<div class="container py-4">
+    <div class="card page-header-card mb-4">
+        <div class="card-body">
+            <h2 class="page-title">Assignment Details</h2>
+            <p class="page-subtitle">View full RF assignment information.</p>
+        </div>
+    </div>
+
+    <div class="card section-card">
+        <div class="card-body p-4">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <strong>RF Unit:</strong> @Model.RfUnit?.RfNumber
+                </div>
+                <div class="col-md-6">
+                    <strong>Motor:</strong> @Model.Motor?.MotorId - @Model.Motor?.Make @Model.Motor?.Model
+                </div>
+                <div class="col-md-6">
+                    <strong>Assignment Date:</strong> @Model.AssignmentDate.ToShortDateString()
+                </div>
+                <div class="col-md-6">
+                    <strong>Returned Date:</strong> @(Model.ReturnedDate.HasValue? Model.ReturnedDate.Value.ToShortDateString() : "Open")
+                </div>
+                <div class="col-12">
+                    <strong>Notes:</strong>
+                    <div class="mt-2 p-3 bg-light rounded">@Model.Notes</div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+                <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+            </div>
+        </div>
+    </div>
+</div>
