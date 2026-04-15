@@ -1,64 +1,315 @@
-﻿@model IEnumerable<RF_Manager.Models.RfAssignment>
+﻿@model RF_Manager.ViewModels.RfAssignmentsDashboardViewModel
 
 @{
-    ViewData["Title"] = "RF Assignments";
+    ViewData["Title"] = "RF Assignments Dashboard";
 }
 
 <div class="container py-4">
+
     <div class="card page-header-card mb-4">
-        <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center">
-            <div>
-                <h2 class="page-title">RF Assignments</h2>
-                <p class="page-subtitle">Assign RF units to motors and manage repair status.</p>
+        <div class="card-body">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <div>
+                    <h2 class="page-title">RF Assignments Dashboard</h2>
+                    <p class="page-subtitle">
+                        Monitor RF unit availability, assignments, storage, and repairs by location.
+                    </p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-action="Create" class="btn btn-primary btn-lg">New Assignment</a>
+                    <a asp-controller="RfUnits" asp-action="Index" class="btn btn-outline-secondary">Manage RF Units</a>
+                    <a asp-controller="Motors" asp-action="Index" class="btn btn-outline-secondary">Manage Motors</a>
+                </div>
             </div>
-            <div class="mt-3 mt-md-0">
-                <a asp-action="Create" class="btn btn-primary btn-lg">New Assignment</a>
+
+            <hr class="my-4" />
+
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4 col-lg-3">
+                    <label asp-for="SelectedLocation" class="form-label fw-semibold">Location</label>
+                    <select asp-for="SelectedLocation" asp-items="Model.LocationOptions" class="form-select" onchange="this.form.submit()"></select>
+                </div>
+
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-outline-primary">Apply</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <span class="badge bg-dark fs-6">Showing Location: @Model.SelectedLocation</span>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="card dashboard-card dashboard-card-active h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">Active RFs</div>
+                    <div class="dashboard-value">@Model.ActiveRfCount</div>
+                    <div class="dashboard-subtext">Units ready for normal use</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card dashboard-card dashboard-card-storage h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">In Storage</div>
+                    <div class="dashboard-value">@Model.StorageRfCount</div>
+                    <div class="dashboard-subtext">Units not currently in service</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card dashboard-card dashboard-card-repair h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">Out for Repair</div>
+                    <div class="dashboard-value">@Model.OutForRepairRfCount</div>
+                    <div class="dashboard-subtext">Units unavailable due to repair</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card dashboard-card dashboard-card-assigned h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">Currently Assigned</div>
+                    <div class="dashboard-value">@Model.CurrentlyAssignedRfCount</div>
+                    <div class="dashboard-subtext">Units issued to equipment</div>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="card section-card">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle table-modern">
-                    <thead>
-                        <tr>
-                            <th>RF Number</th>
-                            <th>Motor</th>
-                            <th>Assignment Date</th>
-                            <th>Returned</th>
-                            <th>Notes</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model)
-                        {
-                            <tr>
-                                <td class="fw-semibold">@item.RfUnit?.RfNumber</td>
-                                <td>@item.Motor?.MotorId - @item.Motor?.Make @item.Motor?.Model</td>
-                                <td>@item.AssignmentDate.ToShortDateString()</td>
-                                <td>@(item.ReturnedDate.HasValue? item.ReturnedDate.Value.ToShortDateString() : "Open")</td>
-                                <td>@item.Notes</td>
-                                <td class="text-end action-btns">
-                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
-                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Details</a>
+    <div class="row g-4">
 
-                                    @if (item.ReturnedDate == null && item.RfUnitId > 0)
+        <div class="col-12">
+            <div class="card section-card">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">Open Assignments</h4>
+                            <p class="text-muted mb-0">RF units currently assigned in @Model.SelectedLocation.</p>
+                        </div>
+                        <span class="badge bg-primary rounded-pill fs-6">@Model.OpenAssignments.Count</span>
+                    </div>
+                </div>
+
+                <div class="card-body pt-3">
+                    @if (Model.OpenAssignments.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>RF Number</th>
+                                        <th>Location</th>
+                                        <th>Motor</th>
+                                        <th>Make / Model</th>
+                                        <th>Assigned Date</th>
+                                        <th>Notes</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OpenAssignments)
                                     {
-                                        <form asp-action="MarkOutForRepair" asp-controller="RfAssignments" method="post" class="d-inline">
-                                            <input type="hidden" name="id" value="@item.RfUnitId" />
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                Out for Repair
-                                            </button>
-                                        </form>
+                                        <tr>
+                                            <td class="fw-semibold">@item.RfUnit?.RfNumber</td>
+                                            <td>@item.RfUnit?.Location</td>
+                                            <td>@item.Motor?.MotorId</td>
+                                            <td>@item.Motor?.Make @item.Motor?.Model</td>
+                                            <td>@item.AssignmentDate.ToString("MM/dd/yyyy")</td>
+                                            <td>@item.Notes</td>
+                                            <td class="text-end action-btns">
+                                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Details</a>
+                                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+
+                                                <form asp-action="MoveToStorage" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.RfUnitId" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-warning">
+                                                        Move to Storage
+                                                    </button>
+                                                </form>
+
+                                                <form asp-action="MarkOutForRepair" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.RfUnitId" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        Out for Repair
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
                                     }
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light border mb-0">
+                            There are no open RF assignments for @Model.SelectedLocation right now.
+                        </div>
+                    }
+                </div>
             </div>
         </div>
+
+        <div class="col-lg-6">
+            <div class="card section-card h-100">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">Available RF Units</h4>
+                            <p class="text-muted mb-0">Active RF units ready to be assigned in @Model.SelectedLocation.</p>
+                        </div>
+                        <span class="badge bg-success rounded-pill fs-6">@Model.AvailableUnits.Count</span>
+                    </div>
+                </div>
+
+                <div class="card-body pt-3">
+                    @if (Model.AvailableUnits.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>RF Number</th>
+                                        <th>IP Address</th>
+                                        <th>Equipment Type</th>
+                                        <th>Screen Size</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.AvailableUnits)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@item.RfNumber</td>
+                                            <td>@item.IpAddress</td>
+                                            <td>@item.EquipmentType</td>
+                                            <td>@item.ScreenSize</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light border mb-0">
+                            No available RF units are ready for assignment in @Model.SelectedLocation.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card section-card h-100">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">Out for Repair</h4>
+                            <p class="text-muted mb-0">RF units currently unavailable in @Model.SelectedLocation.</p>
+                        </div>
+                        <span class="badge bg-danger rounded-pill fs-6">@Model.OutForRepairUnits.Count</span>
+                    </div>
+                </div>
+
+                <div class="card-body pt-3">
+                    @if (Model.OutForRepairUnits.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>RF Number</th>
+                                        <th>Location</th>
+                                        <th>Serial Number</th>
+                                        <th>Comments</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OutForRepairUnits)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@item.RfNumber</td>
+                                            <td>@item.Location</td>
+                                            <td>@item.SerialNumber</td>
+                                            <td>@item.Comments</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light border mb-0">
+                            No RF units are currently out for repair in @Model.SelectedLocation.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card section-card">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">Units in Storage</h4>
+                            <p class="text-muted mb-0">RF units not assigned and currently in storage in @Model.SelectedLocation.</p>
+                        </div>
+                        <span class="badge bg-secondary rounded-pill fs-6">@Model.StorageUnits.Count</span>
+                    </div>
+                </div>
+
+                <div class="card-body pt-3">
+                    @if (Model.StorageUnits.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>RF Number</th>
+                                        <th>Location</th>
+                                        <th>IP Address</th>
+                                        <th>Serial Number</th>
+                                        <th>Equipment Type</th>
+                                        <th>Comments</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.StorageUnits)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@item.RfNumber</td>
+                                            <td>@item.Location</td>
+                                            <td>@item.IpAddress</td>
+                                            <td>@item.SerialNumber</td>
+                                            <td>@item.EquipmentType</td>
+                                            <td>@item.Comments</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light border mb-0">
+                            No RF units are currently in storage in @Model.SelectedLocation.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>

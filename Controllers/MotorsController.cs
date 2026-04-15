@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using RF_Manager.Data;
 using RF_Manager.Models;
 
 namespace RF_Manager.Controllers

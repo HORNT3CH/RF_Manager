@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RF_Manager.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 

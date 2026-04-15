@@ -1,0 +1,71 @@
+﻿@model RF_Manager.Models.VirtualTerminal
+
+@{
+    ViewData["Title"] = "Add Virtual Terminal";
+}
+
+<div class="container py-4">
+    <div class="card page-header-card mb-4">
+        <div class="card-body">
+            <h2 class="page-title">Add Virtual Terminal</h2>
+            <p class="page-subtitle">Create a new VT record.</p>
+        </div>
+    </div>
+
+    <div class="card form-card">
+        <div class="card-body p-4">
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Location" class="form-label"></label>
+                        <select asp-for="Location" asp-items="Html.GetEnumSelectList<RF_Manager.Models.CompanyLocation>()" class="form-select"></select>
+                        <span asp-validation-for="Location" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Department" class="form-label"></label>
+                        <input asp-for="Department" class="form-control" />
+                        <span asp-validation-for="Department" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="VtNumber" class="form-label"></label>
+                        <input asp-for="VtNumber" class="form-control" />
+                        <span asp-validation-for="VtNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" asp-items="Html.GetEnumSelectList<RF_Manager.Models.VirtualTerminalStatus>()" class="form-select"></select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="UserAssigned" class="form-label"></label>
+                        <input asp-for="UserAssigned" class="form-control" />
+                        <span asp-validation-for="UserAssigned" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DateAssigned" class="form-label"></label>
+                        <input asp-for="DateAssigned" type="date" class="form-control" />
+                        <span asp-validation-for="DateAssigned" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Save VT</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

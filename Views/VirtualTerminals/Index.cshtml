@@ -1,0 +1,137 @@
+﻿@model RF_Manager.ViewModels.VirtualTerminalDashboardViewModel
+
+@{
+    ViewData["Title"] = "Virtual Terminals";
+}
+
+<div class="container py-4">
+
+    <div class="card page-header-card mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <div>
+                    <h2 class="page-title">Virtual Terminals Dashboard</h2>
+                    <p class="page-subtitle">Manage VT records by warehouse.</p>
+                </div>
+                <div>
+                    <a asp-action="Create" class="btn btn-primary btn-lg">Add VT</a>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4 col-lg-3">
+                    <label asp-for="SelectedLocation" class="form-label fw-semibold">Warehouse</label>
+                    <select asp-for="SelectedLocation" asp-items="Model.LocationOptions" class="form-select" onchange="this.form.submit()"></select>
+                </div>
+
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-outline-primary">Apply</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <span class="badge bg-dark fs-6">Showing Warehouse: @Model.SelectedLocation</span>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card dashboard-card dashboard-card-active h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">Active VT's</div>
+                    <div class="dashboard-value">@Model.ActiveCount</div>
+                    <div class="dashboard-subtext">Currently active virtual terminals</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card dashboard-card dashboard-card-storage h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">Non-Active VT's</div>
+                    <div class="dashboard-value">@Model.NonActiveCount</div>
+                    <div class="dashboard-subtext">Inactive virtual terminals</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card dashboard-card dashboard-card-assigned h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">Assigned VT's</div>
+                    <div class="dashboard-value">@Model.AssignedCount</div>
+                    <div class="dashboard-subtext">VT's currently assigned to a user</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card section-card">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-1">Virtual Terminals</h4>
+                    <p class="text-muted mb-0">VT records for @Model.SelectedLocation.</p>
+                </div>
+                <span class="badge bg-primary rounded-pill fs-6">@Model.VirtualTerminals.Count</span>
+            </div>
+        </div>
+
+        <div class="card-body pt-3">
+            @if (Model.VirtualTerminals.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle table-modern">
+                        <thead>
+                            <tr>
+                                <th>Warehouse</th>
+                                <th>Department</th>
+                                <th>VT Number</th>
+                                <th>Status</th>
+                                <th>User Assigned</th>
+                                <th>Date Assigned</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.VirtualTerminals)
+                            {
+                                <tr>
+                                    <td>@item.Location</td>
+                                    <td>@item.Department</td>
+                                    <td class="fw-semibold">@item.VtNumber</td>
+                                    <td>
+                                        @if (item.Status == RF_Manager.Models.VirtualTerminalStatus.Active)
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Non-Active</span>
+                                        }
+                                    </td>
+                                    <td>@item.UserAssigned</td>
+                                    <td>@(item.DateAssigned.HasValue ? item.DateAssigned.Value.ToShortDateString() : "")</td>
+                                    <td class="text-end action-btns">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Details</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-light border mb-0">
+                    No VT records found for @Model.SelectedLocation.
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using RF_Manager.Data;
 using RF_Manager.Models;
 using RF_Manager.ViewModels;
 using static RF_Manager.Models.Enums;
@@ -17,41 +18,52 @@ namespace RF_Manager.Controllers
         }
 
         // GET: RfAssignments
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(CompanyLocation selectedLocation = CompanyLocation.Hesperia)
         {
             var vm = new RfAssignmentsDashboardViewModel
             {
+                SelectedLocation = selectedLocation,
+                LocationOptions = Enum.GetValues(typeof(CompanyLocation))
+                    .Cast<CompanyLocation>()
+                    .Select(l => new SelectListItem
+                    {
+                        Value = l.ToString(),
+                        Text = l.ToString(),
+                        Selected = l == selectedLocation
+                    })
+                    .ToList(),
+
                 ActiveRfCount = await _context.RfUnits
-                    .CountAsync(r => r.Status == RfUnitStatus.Active),
+                    .CountAsync(r => r.Location == selectedLocation && r.Status == RfUnitStatus.Active),
 
                 StorageRfCount = await _context.RfUnits
-                    .CountAsync(r => r.Status == RfUnitStatus.Storage),
+                    .CountAsync(r => r.Location == selectedLocation && r.Status == RfUnitStatus.Storage),
 
                 OutForRepairRfCount = await _context.RfUnits
-                    .CountAsync(r => r.Status == RfUnitStatus.OutForRepair),
+                    .CountAsync(r => r.Location == selectedLocation && r.Status == RfUnitStatus.OutForRepair),
 
                 CurrentlyAssignedRfCount = await _context.RfUnits
-                    .CountAsync(r => r.IsAssigned),
+                    .CountAsync(r => r.Location == selectedLocation && r.IsAssigned),
 
                 OpenAssignments = await _context.RfAssignments
                     .Include(a => a.RfUnit)
                     .Include(a => a.Motor)
-                    .Where(a => a.ReturnedDate == null)
+                    .Where(a => a.ReturnedDate == null && a.RfUnit.Location == selectedLocation)
                     .OrderByDescending(a => a.AssignmentDate)
                     .ToListAsync(),
 
                 OutForRepairUnits = await _context.RfUnits
-                    .Where(r => r.Status == RfUnitStatus.OutForRepair)
+                    .Where(r => r.Location == selectedLocation && r.Status == RfUnitStatus.OutForRepair)
                     .OrderBy(r => r.RfNumber)
                     .ToListAsync(),
 
                 StorageUnits = await _context.RfUnits
-                    .Where(r => r.Status == RfUnitStatus.Storage)
+                    .Where(r => r.Location == selectedLocation && r.Status == RfUnitStatus.Storage)
                     .OrderBy(r => r.RfNumber)
                     .ToListAsync(),
 
                 AvailableUnits = await _context.RfUnits
-                    .Where(r => r.Status == RfUnitStatus.Active && !r.IsAssigned)
+                    .Where(r => r.Location == selectedLocation && r.Status == RfUnitStatus.Active && !r.IsAssigned)
                     .OrderBy(r => r.RfNumber)
                     .ToListAsync()
             };
@@ -59,7 +71,6 @@ namespace RF_Manager.Controllers
             return View(vm);
         }
 
-        // GET: RfAssignments/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -80,7 +91,6 @@ namespace RF_Manager.Controllers
             return View(rfAssignment);
         }
 
-        // GET: RfAssignments/Create
         public async Task<IActionResult> Create()
         {
             var vm = new RfAssignmentCreateViewModel
@@ -93,7 +103,6 @@ namespace RF_Manager.Controllers
             return View(vm);
         }
 
-        // POST: RfAssignments/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(RfAssignmentCreateViewModel vm)
@@ -158,10 +167,9 @@ namespace RF_Manager.Controllers
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { selectedLocation = rfUnit.Location });
         }
 
-        // GET: RfAssignments/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -182,7 +190,6 @@ namespace RF_Manager.Controllers
             return View(rfAssignment);
         }
 
-        // POST: RfAssignments/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,RfUnitId,MotorId,AssignmentDate,ReturnedDate,Notes")] RfAssignment rfAssignment)
@@ -215,10 +222,10 @@ namespace RF_Manager.Controllers
                 throw;
             }
 
-            return RedirectToAction(nameof(Index));
+            var rfUnit = await _context.RfUnits.FindAsync(rfAssignment.RfUnitId);
+            return RedirectToAction(nameof(Index), new { selectedLocation = rfUnit?.Location ?? CompanyLocation.Hesperia });
         }
 
-        // GET: RfAssignments/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -239,26 +246,30 @@ namespace RF_Manager.Controllers
             return View(rfAssignment);
         }
 
-        // POST: RfAssignments/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var rfAssignment = await _context.RfAssignments.FindAsync(id);
+            var rfAssignment = await _context.RfAssignments
+                .Include(a => a.RfUnit)
+                .FirstOrDefaultAsync(a => a.Id == id);
+
             if (rfAssignment != null)
             {
                 int rfUnitId = rfAssignment.RfUnitId;
+                var location = rfAssignment.RfUnit?.Location ?? CompanyLocation.Hesperia;
 
                 _context.RfAssignments.Remove(rfAssignment);
                 await _context.SaveChangesAsync();
 
                 await SyncRfUnitAssignedState(rfUnitId);
+
+                return RedirectToAction(nameof(Index), new { selectedLocation = location });
             }
 
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: RfAssignments/MarkOutForRepair
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkOutForRepair(int id)
@@ -269,6 +280,8 @@ namespace RF_Manager.Controllers
             {
                 return NotFound();
             }
+
+            var location = rfUnit.Location;
 
             rfUnit.Status = RfUnitStatus.OutForRepair;
             rfUnit.IsAssigned = false;
@@ -294,10 +307,9 @@ namespace RF_Manager.Controllers
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { selectedLocation = location });
         }
 
-        // POST: RfAssignments/MoveToStorage
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MoveToStorage(int id)
@@ -308,6 +320,8 @@ namespace RF_Manager.Controllers
             {
                 return NotFound();
             }
+
+            var location = rfUnit.Location;
 
             rfUnit.Status = RfUnitStatus.Storage;
             rfUnit.IsAssigned = false;
@@ -333,10 +347,9 @@ namespace RF_Manager.Controllers
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { selectedLocation = location });
         }
 
-        // POST: RfAssignments/ReturnFromRepairToStorage
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ReturnFromRepairToStorage(int id)
@@ -348,12 +361,14 @@ namespace RF_Manager.Controllers
                 return NotFound();
             }
 
+            var location = rfUnit.Location;
+
             rfUnit.Status = RfUnitStatus.Storage;
             rfUnit.IsAssigned = false;
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { selectedLocation = location });
         }
 
         private bool RfAssignmentExists(int id)
@@ -365,11 +380,12 @@ namespace RF_Manager.Controllers
         {
             vm.RfUnits = await _context.RfUnits
                 .Where(r => r.Status == RfUnitStatus.Active && !r.IsAssigned)
-                .OrderBy(r => r.RfNumber)
+                .OrderBy(r => r.Location)
+                .ThenBy(r => r.RfNumber)
                 .Select(r => new SelectListItem
                 {
                     Value = r.Id.ToString(),
-                    Text = r.RfNumber
+                    Text = $"{r.Location} - {r.RfNumber}"
                 })
                 .ToListAsync();
 

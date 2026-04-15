@@ -1,9 +1,14 @@
-﻿using RF_Manager.Models;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using RF_Manager.Models;
 
 namespace RF_Manager.ViewModels
 {
     public class RfAssignmentsDashboardViewModel
     {
+        public CompanyLocation SelectedLocation { get; set; }
+
+        public List<SelectListItem> LocationOptions { get; set; } = new();
+
         public int ActiveRfCount { get; set; }
         public int StorageRfCount { get; set; }
         public int OutForRepairRfCount { get; set; }

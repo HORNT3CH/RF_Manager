@@ -28,6 +28,12 @@
                     </div>
 
                     <div class="col-md-6">
+                        <label asp-for="Location" class="form-label"></label>
+                        <select asp-for="Location" asp-items="Html.GetEnumSelectList<RF_Manager.Models.CompanyLocation>()" class="form-select"></select>
+                        <span asp-validation-for="Location" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
                         <label asp-for="IpAddress" class="form-label"></label>
                         <input asp-for="IpAddress" class="form-control" />
                         <span asp-validation-for="IpAddress" class="text-danger"></span>

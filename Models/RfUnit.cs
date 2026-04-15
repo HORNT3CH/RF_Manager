@@ -28,6 +28,10 @@ namespace RF_Manager.Models
         [Display(Name = "Equipment Type")]
         public EquipmentType EquipmentType { get; set; }
 
+        [Required]
+        [Display(Name = "Location")]
+        public CompanyLocation Location { get; set; }
+
         [Display(Name = "Screen Size")]
         [StringLength(50)]
         public string? ScreenSize { get; set; }

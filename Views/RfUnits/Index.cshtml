@@ -1,85 +1,123 @@
-﻿@model IEnumerable<RF_Manager.Models.RfUnit>
+﻿@model RF_Manager.ViewModels.RfUnitIndexViewModel
 
 @{
     ViewData["Title"] = "RF Units";
 }
 
 <div class="container py-4">
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+            <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+            </div>
+    }
+
     <div class="card page-header-card mb-4">
-        <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center">
-            <div>
-                <h2 class="page-title">RF Units</h2>
-                <p class="page-subtitle">Manage warehouse RF units, status, and equipment details.</p>
+        <div class="card-body">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <div>
+                    <h2 class="page-title">RF Units</h2>
+                    <p class="page-subtitle">Manage warehouse RF units by company location.</p>
+                </div>
+                <div>
+                    <a asp-action="Create" class="btn btn-primary btn-lg">
+                        Add RF Unit
+                    </a>
+                </div>
             </div>
-            <div class="mt-3 mt-md-0">
-                <a asp-action="Create" class="btn btn-primary btn-lg">
-                    <i class="bi bi-plus-circle me-1"></i> Add RF Unit
-                </a>
-            </div>
+
+            <hr class="my-4" />
+
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4 col-lg-3">
+                    <label asp-for="SelectedLocation" class="form-label fw-semibold">Warehouse</label>
+                    <select asp-for="SelectedLocation" asp-items="Model.LocationOptions" class="form-select" onchange="this.form.submit()"></select>
+                </div>
+
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-outline-primary">Apply</button>
+                </div>
+            </form>
         </div>
+    </div>
+
+    <div class="mb-3">
+        <span class="badge bg-dark fs-6">Showing Warehouse: @Model.SelectedLocation</span>
     </div>
 
     <div class="card section-card">
         <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle table-modern">
-                    <thead>
-                        <tr>
-                            <th>RF Number</th>
-                            <th>IP Address</th>
-                            <th>Serial Number</th>
-                            <th>Status</th>
-                            <th>Equipment Type</th>
-                            <th>Screen Size</th>
-                            <th>Assigned</th>
-                            <th>Comments</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model)
-                        {
-                            <tr>
-                                <td class="fw-semibold">@item.RfNumber</td>
-                                <td>@item.IpAddress</td>
-                                <td>@item.SerialNumber</td>
-                                <td>
-                                    @if (item.Status.ToString() == "Active")
-                                    {
-                                        <span class="badge bg-success badge-soft">Active</span>
-                                    }
-                                    else if (item.Status.ToString() == "Storage")
-                                    {
-                                        <span class="badge bg-secondary badge-soft">Storage</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-danger badge-soft">Out for Repair</span>
-                                    }
-                                </td>
-                                <td>@item.EquipmentType</td>
-                                <td>@item.ScreenSize</td>
-                                <td>
-                                    @if (item.IsAssigned)
-                                    {
-                                        <span class="badge bg-warning text-dark badge-soft">Assigned</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-light text-dark border badge-soft">Available</span>
-                                    }
-                                </td>
-                                <td>@item.Comments</td>
-                                <td class="text-end action-btns">
-                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
-                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Details</a>
-                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+            @if (Model.RfUnits.Any())
+            {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle table-modern">
+                            <thead>
+                                <tr>
+                                    <th>RF Number</th>
+                                    <th>Location</th>
+                                    <th>IP Address</th>
+                                    <th>Serial Number</th>
+                                    <th>Status</th>
+                                    <th>Equipment Type</th>
+                                    <th>Screen Size</th>
+                                    <th>Assigned</th>
+                                    <th>Comments</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var item in Model.RfUnits)
+                            {
+                                        <tr>
+                                            <td class="fw-semibold">@item.RfNumber</td>
+                                            <td>@item.Location</td>
+                                            <td>@item.IpAddress</td>
+                                            <td>@item.SerialNumber</td>
+                                            <td>
+                                        @if (item.Status == RF_Manager.Models.Enums.RfUnitStatus.Active)
+                                        {
+                                                        <span class="badge bg-success">Active</span>
+                                        }
+                                        else if (item.Status == RF_Manager.Models.Enums.RfUnitStatus.Storage)
+                                        {
+                                                        <span class="badge bg-secondary">Storage</span>
+                                        }
+                                        else
+                                        {
+                                                        <span class="badge bg-danger">Out for Repair</span>
+                                        }
+                                            </td>
+                                            <td>@item.EquipmentType</td>
+                                            <td>@item.ScreenSize</td>
+                                            <td>
+                                        @if (item.IsAssigned)
+                                        {
+                                                        <span class="badge bg-warning text-dark">Assigned</span>
+                                        }
+                                        else
+                                        {
+                                                        <span class="badge bg-light text-dark border">Available</span>
+                                        }
+                                            </td>
+                                            <td>@item.Comments</td>
+                                            <td class="text-end action-btns">
+                                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Details</a>
+                                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                                            </td>
+                                        </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+            }
+            else
+            {
+                    <div class="alert alert-light border mb-0">
+                        No RF units were found for @Model.SelectedLocation.
+                    </div>
+            }
         </div>
     </div>
 </div>

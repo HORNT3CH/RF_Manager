@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using RF_Manager.Data;
 using RF_Manager.Models;
+using RF_Manager.ViewModels;
 using static RF_Manager.Models.Enums;
 
 namespace RF_Manager.Controllers
@@ -14,17 +17,30 @@ namespace RF_Manager.Controllers
             _context = context;
         }
 
-        // GET: RfUnits
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(CompanyLocation selectedLocation = CompanyLocation.Hesperia)
         {
-            var rfUnits = await _context.RfUnits
-                .OrderBy(r => r.RfNumber)
-                .ToListAsync();
+            var vm = new RfUnitIndexViewModel
+            {
+                SelectedLocation = selectedLocation,
+                LocationOptions = Enum.GetValues(typeof(CompanyLocation))
+                    .Cast<CompanyLocation>()
+                    .Select(l => new SelectListItem
+                    {
+                        Value = l.ToString(),
+                        Text = l.ToString(),
+                        Selected = l == selectedLocation
+                    })
+                    .ToList(),
 
-            return View(rfUnits);
+                RfUnits = await _context.RfUnits
+                    .Where(r => r.Location == selectedLocation)
+                    .OrderBy(r => r.RfNumber)
+                    .ToListAsync()
+            };
+
+            return View(vm);
         }
 
-        // GET: RfUnits/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -43,22 +59,21 @@ namespace RF_Manager.Controllers
             return View(rfUnit);
         }
 
-        // GET: RfUnits/Create
         public IActionResult Create()
         {
             var model = new RfUnit
             {
                 Status = RfUnitStatus.Active,
-                IsAssigned = false
+                IsAssigned = false,
+                Location = CompanyLocation.Hesperia
             };
 
             return View(model);
         }
 
-        // POST: RfUnits/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,RfNumber,IpAddress,SerialNumber,Status,EquipmentType,ScreenSize,Comments")] RfUnit rfUnit)
+        public async Task<IActionResult> Create([Bind("Id,RfNumber,IpAddress,SerialNumber,Status,EquipmentType,Location,ScreenSize,Comments")] RfUnit rfUnit)
         {
             if (ModelState.IsValid)
             {
@@ -72,7 +87,6 @@ namespace RF_Manager.Controllers
             return View(rfUnit);
         }
 
-        // GET: RfUnits/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -89,10 +103,9 @@ namespace RF_Manager.Controllers
             return View(rfUnit);
         }
 
-        // POST: RfUnits/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,RfNumber,IpAddress,SerialNumber,Status,EquipmentType,ScreenSize,Comments,IsAssigned")] RfUnit rfUnit)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,RfNumber,IpAddress,SerialNumber,Status,EquipmentType,Location,ScreenSize,Comments,IsAssigned")] RfUnit rfUnit)
         {
             if (id != rfUnit.Id)
             {
@@ -123,7 +136,7 @@ namespace RF_Manager.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!RfUnitExists(rfUnit.Id))
+                if (!_context.RfUnits.Any(e => e.Id == rfUnit.Id))
                 {
                     return NotFound();
                 }
@@ -134,7 +147,6 @@ namespace RF_Manager.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: RfUnits/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -153,7 +165,6 @@ namespace RF_Manager.Controllers
             return View(rfUnit);
         }
 
-        // POST: RfUnits/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -175,11 +186,6 @@ namespace RF_Manager.Controllers
             }
 
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool RfUnitExists(int id)
-        {
-            return _context.RfUnits.Any(e => e.Id == id);
         }
     }
 }
