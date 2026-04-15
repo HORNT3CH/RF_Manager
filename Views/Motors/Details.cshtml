@@ -15,6 +15,7 @@
     <div class="card section-card">
         <div class="card-body p-4">
             <div class="row g-4">
+                <div class="col-md-6"><strong>Warehouse:</strong> @Model.Location</div>
                 <div class="col-md-6"><strong>Motor ID:</strong> @Model.MotorId</div>
                 <div class="col-md-6"><strong>Make:</strong> @Model.Make</div>
                 <div class="col-md-6"><strong>Model:</strong> @Model.Model</div>
@@ -24,7 +25,7 @@
 
             <div class="mt-4 d-flex gap-2">
                 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
-                <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+                <a asp-action="Index" asp-route-selectedLocation="@Model.Location" class="btn btn-outline-secondary">Back to List</a>
             </div>
         </div>
     </div>

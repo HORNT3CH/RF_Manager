@@ -6,7 +6,8 @@
         {
             Active = 0,
             Storage = 1,
-            OutForRepair = 2
+            OutForRepair = 2,
+            OutOfService = 3
         }
 
         public enum EquipmentType

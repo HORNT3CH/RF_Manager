@@ -4,7 +4,7 @@
     ViewData["Title"] = "RF Assignments Dashboard";
 }
 
-<div class="container py-4">
+<div class="container-fluid py-4">
 
     <div class="card page-header-card mb-4">
         <div class="card-body">
@@ -43,7 +43,7 @@
     </div>
 
     <div class="row g-4 mb-4">
-        <div class="col-md-6 col-xl-3">
+        <div class="col-md-6 col-xl-2">
             <div class="card dashboard-card dashboard-card-active h-100">
                 <div class="card-body">
                     <div class="dashboard-label">Active RFs</div>
@@ -53,12 +53,22 @@
             </div>
         </div>
 
-        <div class="col-md-6 col-xl-3">
+        <div class="col-md-6 col-xl-2">
             <div class="card dashboard-card dashboard-card-storage h-100">
                 <div class="card-body">
                     <div class="dashboard-label">In Storage</div>
                     <div class="dashboard-value">@Model.StorageRfCount</div>
                     <div class="dashboard-subtext">Units not currently in service</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-2">
+            <div class="card dashboard-card dashboard-card-outofservice h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">Out Of Service</div>
+                    <div class="dashboard-value">@Model.OutOfServiceRfCount</div>
+                    <div class="dashboard-subtext">Units needing review or local repair</div>
                 </div>
             </div>
         </div>
@@ -107,6 +117,7 @@
                                     <tr>
                                         <th>RF Number</th>
                                         <th>Location</th>
+                                        <th>Department</th>
                                         <th>Motor</th>
                                         <th>Make / Model</th>
                                         <th>Assigned Date</th>
@@ -120,6 +131,7 @@
                                         <tr>
                                             <td class="fw-semibold">@item.RfUnit?.RfNumber</td>
                                             <td>@item.RfUnit?.Location</td>
+                                            <td>@item.RfUnit?.Department</td>
                                             <td>@item.Motor?.MotorId</td>
                                             <td>@item.Motor?.Make @item.Motor?.Model</td>
                                             <td>@item.AssignmentDate.ToString("MM/dd/yyyy")</td>
@@ -181,6 +193,7 @@
                                     <tr>
                                         <th>RF Number</th>
                                         <th>IP Address</th>
+                                        <th>Department</th>
                                         <th>Equipment Type</th>
                                         <th>Screen Size</th>
                                     </tr>
@@ -191,6 +204,7 @@
                                         <tr>
                                             <td class="fw-semibold">@item.RfNumber</td>
                                             <td>@item.IpAddress</td>
+                                            <td>@item.Department</td>
                                             <td>@item.EquipmentType</td>
                                             <td>@item.ScreenSize</td>
                                         </tr>
@@ -203,6 +217,57 @@
                     {
                         <div class="alert alert-light border mb-0">
                             No available RF units are ready for assignment in @Model.SelectedLocation.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card section-card h-100">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">Out Of Service</h4>
+                            <p class="text-muted mb-0">RF units that need review before repair or return to service in @Model.SelectedLocation.</p>
+                        </div>
+                        <span class="badge bg-warning text-dark rounded-pill fs-6">@Model.OutOfServiceUnits.Count</span>
+                    </div>
+                </div>
+
+                <div class="card-body pt-3">
+                    @if (Model.OutOfServiceUnits.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>RF Number</th>
+                                        <th>Location</th>
+                                        <th>Department</th>
+                                        <th>Serial Number</th>
+                                        <th>Comments</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OutOfServiceUnits)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@item.RfNumber</td>
+                                            <td>@item.Location</td>
+                                            <td>@item.Department</td>
+                                            <td>@item.SerialNumber</td>
+                                            <td>@item.Comments</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light border mb-0">
+                            No RF units are currently marked Out Of Service in @Model.SelectedLocation.
                         </div>
                     }
                 </div>
@@ -230,6 +295,7 @@
                                     <tr>
                                         <th>RF Number</th>
                                         <th>Location</th>
+                                        <th>Department</th>
                                         <th>Serial Number</th>
                                         <th>Comments</th>
                                     </tr>
@@ -240,6 +306,7 @@
                                         <tr>
                                             <td class="fw-semibold">@item.RfNumber</td>
                                             <td>@item.Location</td>
+                                            <td>@item.Department</td>
                                             <td>@item.SerialNumber</td>
                                             <td>@item.Comments</td>
                                         </tr>
@@ -279,6 +346,7 @@
                                     <tr>
                                         <th>RF Number</th>
                                         <th>Location</th>
+                                        <th>Department</th>
                                         <th>IP Address</th>
                                         <th>Serial Number</th>
                                         <th>Equipment Type</th>
@@ -291,6 +359,7 @@
                                         <tr>
                                             <td class="fw-semibold">@item.RfNumber</td>
                                             <td>@item.Location</td>
+                                            <td>@item.Department</td>
                                             <td>@item.IpAddress</td>
                                             <td>@item.SerialNumber</td>
                                             <td>@item.EquipmentType</td>

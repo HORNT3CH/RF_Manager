@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using RF_Manager.Data;
 using RF_Manager.Models;
+using RF_Manager.ViewModels;
 
 namespace RF_Manager.Controllers
 {
@@ -15,13 +17,28 @@ namespace RF_Manager.Controllers
         }
 
         // GET: Motors
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(CompanyLocation selectedLocation = CompanyLocation.Hesperia)
         {
-            var motors = await _context.Motors
-                .OrderBy(m => m.MotorId)
-                .ToListAsync();
+            var vm = new MotorIndexViewModel
+            {
+                SelectedLocation = selectedLocation,
+                LocationOptions = Enum.GetValues(typeof(CompanyLocation))
+                    .Cast<CompanyLocation>()
+                    .Select(l => new SelectListItem
+                    {
+                        Value = l.ToString(),
+                        Text = l.ToString(),
+                        Selected = l == selectedLocation
+                    })
+                    .ToList(),
 
-            return View(motors);
+                Motors = await _context.Motors
+                    .Where(m => m.Location == selectedLocation)
+                    .OrderBy(m => m.MotorId)
+                    .ToListAsync()
+            };
+
+            return View(vm);
         }
 
         // GET: Motors/Details/5
@@ -46,19 +63,24 @@ namespace RF_Manager.Controllers
         // GET: Motors/Create
         public IActionResult Create()
         {
-            return View();
+            var model = new Motor
+            {
+                Location = CompanyLocation.Hesperia
+            };
+
+            return View(model);
         }
 
         // POST: Motors/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,MotorId,Make,Model,SerialNumber,EquipmentType")] Motor motor)
+        public async Task<IActionResult> Create([Bind("Id,MotorId,Make,Model,SerialNumber,EquipmentType,Location")] Motor motor)
         {
             if (ModelState.IsValid)
             {
                 _context.Add(motor);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index), new { selectedLocation = motor.Location });
             }
 
             return View(motor);
@@ -84,7 +106,7 @@ namespace RF_Manager.Controllers
         // POST: Motors/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,MotorId,Make,Model,SerialNumber,EquipmentType")] Motor motor)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,MotorId,Make,Model,SerialNumber,EquipmentType,Location")] Motor motor)
         {
             if (id != motor.Id)
             {
@@ -111,7 +133,7 @@ namespace RF_Manager.Controllers
                 throw;
             }
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { selectedLocation = motor.Location });
         }
 
         // GET: Motors/Delete/5
@@ -141,17 +163,21 @@ namespace RF_Manager.Controllers
             var motor = await _context.Motors.FindAsync(id);
             if (motor != null)
             {
+                var location = motor.Location;
+
                 var hasAssignments = await _context.RfAssignments
                     .AnyAsync(a => a.MotorId == id);
 
                 if (hasAssignments)
                 {
                     TempData["ErrorMessage"] = "Cannot delete a Motor that has assignment history.";
-                    return RedirectToAction(nameof(Index));
+                    return RedirectToAction(nameof(Index), new { selectedLocation = location });
                 }
 
                 _context.Motors.Remove(motor);
                 await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index), new { selectedLocation = location });
             }
 
             return RedirectToAction(nameof(Index));

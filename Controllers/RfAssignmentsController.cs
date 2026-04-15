@@ -17,7 +17,6 @@ namespace RF_Manager.Controllers
             _context = context;
         }
 
-        // GET: RfAssignments
         public async Task<IActionResult> Index(CompanyLocation selectedLocation = CompanyLocation.Hesperia)
         {
             var vm = new RfAssignmentsDashboardViewModel
@@ -39,6 +38,9 @@ namespace RF_Manager.Controllers
                 StorageRfCount = await _context.RfUnits
                     .CountAsync(r => r.Location == selectedLocation && r.Status == RfUnitStatus.Storage),
 
+                OutOfServiceRfCount = await _context.RfUnits
+                    .CountAsync(r => r.Location == selectedLocation && r.Status == RfUnitStatus.OutOfService),
+
                 OutForRepairRfCount = await _context.RfUnits
                     .CountAsync(r => r.Location == selectedLocation && r.Status == RfUnitStatus.OutForRepair),
 
@@ -52,6 +54,11 @@ namespace RF_Manager.Controllers
                     .OrderByDescending(a => a.AssignmentDate)
                     .ToListAsync(),
 
+                OutOfServiceUnits = await _context.RfUnits
+                    .Where(r => r.Location == selectedLocation && r.Status == RfUnitStatus.OutOfService)
+                    .OrderBy(r => r.RfNumber)
+                    .ToListAsync(),
+
                 OutForRepairUnits = await _context.RfUnits
                     .Where(r => r.Location == selectedLocation && r.Status == RfUnitStatus.OutForRepair)
                     .OrderBy(r => r.RfNumber)
@@ -63,7 +70,9 @@ namespace RF_Manager.Controllers
                     .ToListAsync(),
 
                 AvailableUnits = await _context.RfUnits
-                    .Where(r => r.Location == selectedLocation && r.Status == RfUnitStatus.Active && !r.IsAssigned)
+                    .Where(r => r.Location == selectedLocation
+                                && r.Status == RfUnitStatus.Active
+                                && !r.IsAssigned)
                     .OrderBy(r => r.RfNumber)
                     .ToListAsync()
             };
@@ -413,7 +422,9 @@ namespace RF_Manager.Controllers
                 return;
             }
 
-            if (rfUnit.Status == RfUnitStatus.OutForRepair || rfUnit.Status == RfUnitStatus.Storage)
+            if (rfUnit.Status == RfUnitStatus.OutForRepair
+                || rfUnit.Status == RfUnitStatus.Storage
+                || rfUnit.Status == RfUnitStatus.OutOfService)
             {
                 rfUnit.IsAssigned = false;
             }

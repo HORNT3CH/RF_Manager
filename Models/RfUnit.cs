@@ -32,6 +32,10 @@ namespace RF_Manager.Models
         [Display(Name = "Location")]
         public CompanyLocation Location { get; set; }
 
+        [Display(Name = "Department")]
+        [StringLength(100)]
+        public string? Department { get; set; }
+
         [Display(Name = "Screen Size")]
         [StringLength(50)]
         public string? ScreenSize { get; set; }

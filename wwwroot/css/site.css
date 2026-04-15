@@ -66,3 +66,8 @@ body {
     color: #6c757d;
     margin-bottom: 0;
 }
+
+.dashboard-card-outofservice {
+    background: linear-gradient(135deg, #ffc107, #e0a800);
+    color: #212529;
+}

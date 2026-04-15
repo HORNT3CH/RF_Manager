@@ -26,6 +26,10 @@ namespace RF_Manager.Models
         [Display(Name = "Equipment Type")]
         public EquipmentType EquipmentType { get; set; }
 
+        [Required]
+        [Display(Name = "Warehouse")]
+        public CompanyLocation Location { get; set; }
+
         public ICollection<RfAssignment>? RfAssignments { get; set; }
     }
 }

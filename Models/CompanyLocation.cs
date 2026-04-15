@@ -8,6 +8,9 @@ namespace RF_Manager.Models
         Hesperia = 0,
 
         [Display(Name = "Hudson")]
-        Hudson = 1
+        Hudson = 1,
+
+        [Display(Name = "Poland")]
+        Poland = 2,
     }
 }

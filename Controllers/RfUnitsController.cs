@@ -73,7 +73,7 @@ namespace RF_Manager.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,RfNumber,IpAddress,SerialNumber,Status,EquipmentType,Location,ScreenSize,Comments")] RfUnit rfUnit)
+        public async Task<IActionResult> Create([Bind("Id,RfNumber,IpAddress,SerialNumber,Status,EquipmentType,Location,Department,ScreenSize,Comments")] RfUnit rfUnit)
         {
             if (ModelState.IsValid)
             {
@@ -105,7 +105,7 @@ namespace RF_Manager.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,RfNumber,IpAddress,SerialNumber,Status,EquipmentType,Location,ScreenSize,Comments,IsAssigned")] RfUnit rfUnit)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,RfNumber,IpAddress,SerialNumber,Status,EquipmentType,Location,Department,ScreenSize,Comments,IsAssigned")] RfUnit rfUnit)
         {
             if (id != rfUnit.Id)
             {
@@ -122,7 +122,9 @@ namespace RF_Manager.Controllers
                 var hasOpenAssignment = await _context.RfAssignments
                     .AnyAsync(a => a.RfUnitId == rfUnit.Id && a.ReturnedDate == null);
 
-                if (rfUnit.Status == RfUnitStatus.OutForRepair || rfUnit.Status == RfUnitStatus.Storage)
+                if (rfUnit.Status == RfUnitStatus.OutForRepair
+                    || rfUnit.Status == RfUnitStatus.Storage
+                    || rfUnit.Status == RfUnitStatus.OutOfService)
                 {
                     rfUnit.IsAssigned = false;
                 }
