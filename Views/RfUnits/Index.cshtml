@@ -4,7 +4,7 @@
     ViewData["Title"] = "RF Units";
 }
 
-<div class="container py-4">
+<div class="container-fluid py-4">
 
     @if (TempData["ErrorMessage"] != null)
     {
@@ -51,16 +51,14 @@
             @if (Model.RfUnits.Any())
             {
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle table-modern">
+                    <table class="table table-hover align-middle table-modern">
                             <thead>
                                 <tr>
                                     <th>RF Number</th>
-                                    <th>Location</th>
-                                    <th>Department</th>
+                                    <th>Location</th>                                    
                                     <th>IP Address</th>
                                     <th>Serial Number</th>
                                     <th>Status</th>
-                                    <th>Equipment Type</th>
                                     <th>Screen Size</th>
                                     <th>Assigned</th>
                                     <th>Comments</th>
@@ -73,7 +71,6 @@
                                         <tr>
                                             <td class="fw-semibold">@item.RfNumber</td>
                                             <td>@item.Location</td>
-                                            <td>@item.Department</td>
                                             <td>@item.IpAddress</td>
                                             <td>@item.SerialNumber</td>
                                             <td>
@@ -94,7 +91,6 @@
                                             <span class="badge bg-danger">Out for Repair</span>
                                         }
                                             </td>
-                                            <td>@item.EquipmentType</td>
                                             <td>@item.ScreenSize</td>
                                             <td>
                                         @if (item.IsAssigned)

@@ -1,0 +1,78 @@
+﻿@model RF_Manager.ViewModels.RfHoldingReturnToActiveViewModel
+
+@{
+    ViewData["Title"] = "Return RF To Active";
+}
+
+<div class="container py-4">
+    <div class="card page-header-card mb-4">
+        <div class="card-body">
+            <h2 class="page-title">Return RF To Active</h2>
+            <p class="page-subtitle">Create a live RF Unit from this holding record. The new RF will default to Storage.</p>
+        </div>
+    </div>
+
+    <div class="card form-card">
+        <div class="card-body p-4">
+            <form asp-action="ReturnToActive" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="Location" class="form-label"></label>
+                        <select asp-for="Location" asp-items="Html.GetEnumSelectList<RF_Manager.Models.CompanyLocation>()" class="form-select"></select>
+                        <span asp-validation-for="Location" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="SerialNumber" class="form-label"></label>
+                        <input asp-for="SerialNumber" class="form-control" readonly />
+                        <span asp-validation-for="SerialNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="RfNumber" class="form-label"></label>
+                        <input asp-for="RfNumber" class="form-control" />
+                        <span asp-validation-for="RfNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IpAddress" class="form-label"></label>
+                        <input asp-for="IpAddress" class="form-control" />
+                        <span asp-validation-for="IpAddress" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="ScreenSize" class="form-label"></label>
+                        <input asp-for="ScreenSize" class="form-control" />
+                        <span asp-validation-for="ScreenSize" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-4 mb-0">
+                    The returned RF Unit will be created with status <strong>Storage</strong> and will not be assigned to a motor.
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-success">Return To Active</button>
+                    <a asp-action="Index" asp-route-selectedLocation="@Model.Location" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

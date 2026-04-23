@@ -1,0 +1,89 @@
+﻿@model RF_Manager.Models.RfDeviceHolding
+
+@{
+    ViewData["Title"] = "Add RF Holding Item";
+}
+
+<div class="container py-4">
+    <div class="card page-header-card mb-4">
+        <div class="card-body">
+            <h2 class="page-title">Add RF Holding Item</h2>
+            <p class="page-subtitle">Create a new not configured or non-live RF holding record.</p>
+        </div>
+    </div>
+
+    <div class="card form-card">
+        <div class="card-body p-4">
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="Location" class="form-label"></label>
+                        <select asp-for="Location" asp-items="Html.GetEnumSelectList<RF_Manager.Models.CompanyLocation>()" class="form-select"></select>
+                        <span asp-validation-for="Location" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="HoldingStatus" class="form-label"></label>
+                        <select asp-for="HoldingStatus" asp-items="Html.GetEnumSelectList<RF_Manager.Models.RfHoldingStatus>()" class="form-select"></select>
+                        <span asp-validation-for="HoldingStatus" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="DateEntered" class="form-label"></label>
+                        <input asp-for="DateEntered" type="date" class="form-control" />
+                        <span asp-validation-for="DateEntered" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="SerialNumber" class="form-label"></label>
+                        <input asp-for="SerialNumber" class="form-control" />
+                        <span asp-validation-for="SerialNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IpAddress" class="form-label"></label>
+                        <input asp-for="IpAddress" class="form-control" />
+                        <span asp-validation-for="IpAddress" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="ScreenSize" class="form-label"></label>
+                        <input asp-for="ScreenSize" class="form-control" />
+                        <span asp-validation-for="ScreenSize" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Vendor" class="form-label"></label>
+                        <input asp-for="Vendor" class="form-control" />
+                        <span asp-validation-for="Vendor" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="DateResolved" class="form-label"></label>
+                        <input asp-for="DateResolved" type="date" class="form-control" />
+                        <span asp-validation-for="DateResolved" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Save Holding Item</button>
+                    <a asp-action="Index" asp-route-selectedLocation="@Model.Location" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -15,7 +15,8 @@
             ClampTruck = 0,
             ForkLift = 1,
             SamplesCart = 2,
-            RideOnForkLift = 3
+            RideOnForkLift = 3,
+            ProductionStation = 4,
         }
     }
 }

@@ -14,6 +14,7 @@ namespace RF_Manager.Data
         public DbSet<Motor> Motors { get; set; }
         public DbSet<RfAssignment> RfAssignments { get; set; }
         public DbSet<VirtualTerminal> VirtualTerminals { get; set; }
+        public DbSet<RfDeviceHolding> RfDeviceHolding { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -42,6 +43,9 @@ namespace RF_Manager.Data
                 .WithMany(m => m.RfAssignments)
                 .HasForeignKey(a => a.MotorId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<RfDeviceHolding>()
+                .HasIndex(r => r.SerialNumber);
         }
     }
 }

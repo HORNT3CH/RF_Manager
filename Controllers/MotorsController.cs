@@ -74,7 +74,7 @@ namespace RF_Manager.Controllers
         // POST: Motors/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,MotorId,Make,Model,SerialNumber,EquipmentType,Location")] Motor motor)
+        public async Task<IActionResult> Create([Bind("Id,MotorId,Make,Model,SerialNumber,EquipmentType,Location,Department")] Motor motor)
         {
             if (ModelState.IsValid)
             {
@@ -106,7 +106,7 @@ namespace RF_Manager.Controllers
         // POST: Motors/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,MotorId,Make,Model,SerialNumber,EquipmentType,Location")] Motor motor)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,MotorId,Make,Model,SerialNumber,EquipmentType,Location,Department")] Motor motor)
         {
             if (id != motor.Id)
             {

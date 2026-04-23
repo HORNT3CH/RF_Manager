@@ -73,7 +73,7 @@ namespace RF_Manager.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,RfNumber,IpAddress,SerialNumber,Status,EquipmentType,Location,Department,ScreenSize,Comments")] RfUnit rfUnit)
+        public async Task<IActionResult> Create([Bind("Id,RfNumber,IpAddress,SerialNumber,Status,Location,ScreenSize,Comments")] RfUnit rfUnit)
         {
             if (ModelState.IsValid)
             {
@@ -105,7 +105,7 @@ namespace RF_Manager.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,RfNumber,IpAddress,SerialNumber,Status,EquipmentType,Location,Department,ScreenSize,Comments,IsAssigned")] RfUnit rfUnit)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,RfNumber,IpAddress,SerialNumber,Status,Location,ScreenSize,Comments,IsAssigned")] RfUnit rfUnit)
         {
             if (id != rfUnit.Id)
             {
@@ -172,19 +172,25 @@ namespace RF_Manager.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var rfUnit = await _context.RfUnits.FindAsync(id);
+
             if (rfUnit != null)
             {
-                var hasOpenAssignment = await _context.RfAssignments
-                    .AnyAsync(a => a.RfUnitId == id && a.ReturnedDate == null);
+                var location = rfUnit.Location;
 
-                if (hasOpenAssignment)
+                // Delete all assignment history tied to this RF Unit
+                var assignments = await _context.RfAssignments
+                    .Where(a => a.RfUnitId == id)
+                    .ToListAsync();
+
+                if (assignments.Any())
                 {
-                    TempData["ErrorMessage"] = "Cannot delete an RF Unit that has an open assignment.";
-                    return RedirectToAction(nameof(Index));
+                    _context.RfAssignments.RemoveRange(assignments);
                 }
 
                 _context.RfUnits.Remove(rfUnit);
                 await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index), new { selectedLocation = location });
             }
 
             return RedirectToAction(nameof(Index));

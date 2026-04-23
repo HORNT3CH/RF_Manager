@@ -10,7 +10,7 @@ namespace RF_Manager.Models
         [Required]
         [Display(Name = "RF Number")]
         [StringLength(50)]
-        public string? RfNumber { get; set; }
+        public string RfNumber { get; set; }
 
         [Display(Name = "IP Address")]
         [StringLength(50)]
@@ -25,16 +25,8 @@ namespace RF_Manager.Models
         public RfUnitStatus Status { get; set; }
 
         [Required]
-        [Display(Name = "Equipment Type")]
-        public EquipmentType EquipmentType { get; set; }
-
-        [Required]
         [Display(Name = "Location")]
         public CompanyLocation Location { get; set; }
-
-        [Display(Name = "Department")]
-        [StringLength(100)]
-        public string? Department { get; set; }
 
         [Display(Name = "Screen Size")]
         [StringLength(50)]

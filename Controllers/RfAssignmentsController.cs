@@ -51,7 +51,7 @@ namespace RF_Manager.Controllers
                     .Include(a => a.RfUnit)
                     .Include(a => a.Motor)
                     .Where(a => a.ReturnedDate == null && a.RfUnit.Location == selectedLocation)
-                    .OrderByDescending(a => a.AssignmentDate)
+                    .OrderBy(a => a.RfUnit.RfNumber)
                     .ToListAsync(),
 
                 OutOfServiceUnits = await _context.RfUnits
@@ -100,14 +100,15 @@ namespace RF_Manager.Controllers
             return View(rfAssignment);
         }
 
-        public async Task<IActionResult> Create()
+        public async Task<IActionResult> Create(CompanyLocation selectedLocation = CompanyLocation.Hesperia)
         {
             var vm = new RfAssignmentCreateViewModel
             {
-                AssignmentDate = DateTime.Today
+                AssignmentDate = DateTime.Today,
+                SelectedLocation = selectedLocation
             };
 
-            await PopulateDropdowns(vm);
+            await PopulateDropdowns(vm, selectedLocation);
 
             return View(vm);
         }
@@ -118,7 +119,7 @@ namespace RF_Manager.Controllers
         {
             if (!ModelState.IsValid)
             {
-                await PopulateDropdowns(vm);
+                await PopulateDropdowns(vm, vm.SelectedLocation);
                 return View(vm);
             }
 
@@ -126,7 +127,7 @@ namespace RF_Manager.Controllers
             if (rfUnit == null)
             {
                 ModelState.AddModelError("", "Selected RF Unit was not found.");
-                await PopulateDropdowns(vm);
+                await PopulateDropdowns(vm, vm.SelectedLocation);
                 return View(vm);
             }
 
@@ -134,21 +135,43 @@ namespace RF_Manager.Controllers
             if (motor == null)
             {
                 ModelState.AddModelError("", "Selected Motor was not found.");
-                await PopulateDropdowns(vm);
+                await PopulateDropdowns(vm, vm.SelectedLocation);
                 return View(vm);
             }
 
-            if (rfUnit.Status != RfUnitStatus.Active)
+            // Warehouse safety checks
+            if (rfUnit.Location != vm.SelectedLocation)
             {
-                ModelState.AddModelError("", "Only Active RF Units can be assigned.");
-                await PopulateDropdowns(vm);
+                ModelState.AddModelError("", "The selected RF Unit does not belong to the selected warehouse.");
+                await PopulateDropdowns(vm, vm.SelectedLocation);
+                return View(vm);
+            }
+
+            if (motor.Location != vm.SelectedLocation)
+            {
+                ModelState.AddModelError("", "The selected Motor does not belong to the selected warehouse.");
+                await PopulateDropdowns(vm, vm.SelectedLocation);
+                return View(vm);
+            }
+
+            if (rfUnit.Location != motor.Location)
+            {
+                ModelState.AddModelError("", "The selected RF Unit and Motor are in different warehouses.");
+                await PopulateDropdowns(vm, vm.SelectedLocation);
+                return View(vm);
+            }
+
+            if (rfUnit.Status != RfUnitStatus.Active && rfUnit.Status != RfUnitStatus.Storage)
+            {
+                ModelState.AddModelError("", "Only Active or Storage RF Units can be assigned.");
+                await PopulateDropdowns(vm, vm.SelectedLocation);
                 return View(vm);
             }
 
             if (rfUnit.IsAssigned)
             {
                 ModelState.AddModelError("", "This RF Unit is already assigned.");
-                await PopulateDropdowns(vm);
+                await PopulateDropdowns(vm, vm.SelectedLocation);
                 return View(vm);
             }
 
@@ -158,7 +181,7 @@ namespace RF_Manager.Controllers
             if (openAssignmentForMotor)
             {
                 ModelState.AddModelError("", "This Motor already has an open RF assignment.");
-                await PopulateDropdowns(vm);
+                await PopulateDropdowns(vm, vm.SelectedLocation);
                 return View(vm);
             }
 
@@ -176,7 +199,7 @@ namespace RF_Manager.Controllers
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index), new { selectedLocation = rfUnit.Location });
+            return RedirectToAction(nameof(Index), new { selectedLocation = vm.SelectedLocation });
         }
 
         public async Task<IActionResult> Edit(int? id)
@@ -292,26 +315,34 @@ namespace RF_Manager.Controllers
 
             var location = rfUnit.Location;
 
-            rfUnit.Status = RfUnitStatus.OutForRepair;
-            rfUnit.IsAssigned = false;
-
             var openAssignment = await _context.RfAssignments
+                .Include(a => a.Motor)
                 .Where(a => a.RfUnitId == id && a.ReturnedDate == null)
                 .OrderByDescending(a => a.AssignmentDate)
                 .FirstOrDefaultAsync();
 
+            var holdingItem = new RfDeviceHolding
+            {
+                RfUnitId = rfUnit.Id,
+                SerialNumber = rfUnit.SerialNumber ?? string.Empty,
+                IpAddress = rfUnit.IpAddress,
+                Location = rfUnit.Location,
+                ScreenSize = rfUnit.ScreenSize,
+                HoldingStatus = RfHoldingStatus.OutForRepair,
+                DateEntered = DateTime.Now,
+                Notes = "Created from RF assignment dashboard."
+            };
+
+            _context.RfDeviceHolding.Add(holdingItem);
+
+            // Keep the RF Unit record intact, just mark it as out for repair
+            rfUnit.Status = RfUnitStatus.OutForRepair;
+            rfUnit.IsAssigned = false;
+
+            // Remove the open assignment record completely
             if (openAssignment != null)
             {
-                openAssignment.ReturnedDate = DateTime.Now;
-
-                if (string.IsNullOrWhiteSpace(openAssignment.Notes))
-                {
-                    openAssignment.Notes = "Marked out for repair.";
-                }
-                else
-                {
-                    openAssignment.Notes += " | Marked out for repair.";
-                }
+                _context.RfAssignments.Remove(openAssignment);
             }
 
             await _context.SaveChangesAsync();
@@ -385,25 +416,39 @@ namespace RF_Manager.Controllers
             return _context.RfAssignments.Any(e => e.Id == id);
         }
 
-        private async Task PopulateDropdowns(RfAssignmentCreateViewModel vm)
+        private async Task PopulateDropdowns(RfAssignmentCreateViewModel vm, CompanyLocation selectedLocation)
         {
+            vm.LocationOptions = Enum.GetValues(typeof(CompanyLocation))
+                .Cast<CompanyLocation>()
+                .Select(l => new SelectListItem
+                {
+                    Value = l.ToString(),
+                    Text = l.ToString(),
+                    Selected = l == selectedLocation
+                })
+                .ToList();
+
             vm.RfUnits = await _context.RfUnits
-                .Where(r => r.Status == RfUnitStatus.Active && !r.IsAssigned)
-                .OrderBy(r => r.Location)
+                .Where(r => r.Location == selectedLocation
+                            && !r.IsAssigned
+                            && (r.Status == RfUnitStatus.Active || r.Status == RfUnitStatus.Storage))
+                .OrderBy(r => r.Status)
                 .ThenBy(r => r.RfNumber)
                 .Select(r => new SelectListItem
                 {
                     Value = r.Id.ToString(),
-                    Text = $"{r.Location} - {r.RfNumber}"
+                    Text = $"{r.RfNumber} ({r.Status})"
                 })
                 .ToListAsync();
 
             vm.Motors = await _context.Motors
+                .Where(m => m.Location == selectedLocation
+                            && !_context.RfAssignments.Any(a => a.MotorId == m.Id && a.ReturnedDate == null))
                 .OrderBy(m => m.MotorId)
                 .Select(m => new SelectListItem
                 {
                     Value = m.Id.ToString(),
-                    Text = m.MotorId + " - " + (m.Make ?? "") + " " + (m.Model ?? "")
+                    Text = $"{m.MotorId} - {m.Department} - {m.Make} {m.Model}"
                 })
                 .ToListAsync();
         }

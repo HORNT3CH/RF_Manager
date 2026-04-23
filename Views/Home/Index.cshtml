@@ -1,5 +1,5 @@
 ﻿@{
-    ViewData["Title"] = "Asset Management Home";
+    ViewData["Title"] = "Warehouse Device Management";
 }
 
 <div class="container py-5">
@@ -36,6 +36,20 @@
                     </p>
                     <a asp-controller="VirtualTerminals" asp-action="Index" class="btn btn-dark btn-lg">
                         Open VT Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-5">
+            <div class="card section-card h-100">
+                <div class="card-body p-4 text-center">
+                    <h3 class="mb-3">RF Holding</h3>
+                    <p class="text-muted mb-4">
+                        Manage RF devices that are not configured, out for repair, or waiting to return to service.
+                    </p>
+                    <a asp-controller="RfDeviceHolding" asp-action="Index" class="btn btn-warning btn-lg">
+                        Open RF Holding
                     </a>
                 </div>
             </div>

@@ -1,0 +1,42 @@
+﻿@model RF_Manager.Models.RfDeviceHolding
+
+@{
+    ViewData["Title"] = "RF Holding Details";
+}
+
+<div class="container py-4">
+    <div class="card page-header-card mb-4">
+        <div class="card-body">
+            <h2 class="page-title">RF Holding Details</h2>
+            <p class="page-subtitle">View non-live RF device details.</p>
+        </div>
+    </div>
+
+    <div class="card section-card">
+        <div class="card-body p-4">
+            <div class="row g-4">
+                <div class="col-md-4"><strong>Warehouse:</strong> @Model.Location</div>
+                <div class="col-md-4"><strong>Status:</strong> @Model.HoldingStatus</div>
+                <div class="col-md-4"><strong>Date Entered:</strong> @Model.DateEntered.ToShortDateString()</div>
+
+                <div class="col-md-4"><strong>Serial Number:</strong> @Model.SerialNumber</div>
+                <div class="col-md-4"><strong>IP Address:</strong> @Model.IpAddress</div>
+                <div class="col-md-4"><strong>Screen Size:</strong> @Model.ScreenSize</div>
+
+                <div class="col-md-4"><strong>Vendor:</strong> @Model.Vendor</div>
+                <div class="col-md-4"><strong>Date Resolved:</strong> @(Model.DateResolved.HasValue? Model.DateResolved.Value.ToShortDateString() : "")</div>
+
+                <div class="col-12">
+                    <strong>Notes:</strong>
+                    <div class="mt-2 p-3 bg-light rounded">@Model.Notes</div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+                <a asp-action="ReturnToActive" asp-route-id="@Model.Id" class="btn btn-success">Return To Active</a>
+                <a asp-action="Index" asp-route-selectedLocation="@Model.Location" class="btn btn-outline-secondary">Back to List</a>
+            </div>
+        </div>
+    </div>
+</div>

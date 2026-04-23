@@ -34,12 +34,6 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Department" class="form-label"></label>
-                        <input asp-for="Department" class="form-control" />
-                        <span asp-validation-for="Department" class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-6">
                         <label asp-for="IpAddress" class="form-label"></label>
                         <input asp-for="IpAddress" class="form-control" />
                         <span asp-validation-for="IpAddress" class="text-danger"></span>
@@ -61,12 +55,6 @@
                         <label asp-for="Status" class="form-label"></label>
                         <select asp-for="Status" asp-items="Html.GetEnumSelectList<RF_Manager.Models.Enums.RfUnitStatus>()" class="form-select"></select>
                         <span asp-validation-for="Status" class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="EquipmentType" class="form-label"></label>
-                        <select asp-for="EquipmentType" asp-items="Html.GetEnumSelectList<RF_Manager.Models.Enums.EquipmentType>()" class="form-select"></select>
-                        <span asp-validation-for="EquipmentType" class="text-danger"></span>
                     </div>
 
                     <div class="col-12">

@@ -18,7 +18,8 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+    margin-bottom: 60px;
+    background-color: #0d6efd;
 }
 
 .page-header-card {
@@ -68,6 +69,29 @@ body {
 }
 
 .dashboard-card-outofservice {
-    background: linear-gradient(135deg, #ffc107, #e0a800);
+    background: linear-gradient(135deg, #fff9c4 0%, #fbc02d 100%);
     color: #212529;
 }
+
+.dashboard-card-repair {
+    background: linear-gradient(90deg, #F1959B 0%, #b22222 100%);
+    color: #212529;
+}
+
+.dashboard-card-active {
+    background: linear-gradient(135deg, #90EE90 0%, #006400 100%);
+    color: #212529;
+}
+
+.dashboard-card-storage {
+    background: linear-gradient(135deg, #e0e0e0 0%, #696969 100%);
+    color: #212529;
+}
+
+.dashboard-card-assigned {
+    background: linear-gradient(135deg, #00c6ff 0%, #0056b3 100%);
+    color: #212529;
+}
+
+
+

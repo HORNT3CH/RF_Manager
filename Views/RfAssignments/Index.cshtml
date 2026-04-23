@@ -131,7 +131,7 @@
                                         <tr>
                                             <td class="fw-semibold">@item.RfUnit?.RfNumber</td>
                                             <td>@item.RfUnit?.Location</td>
-                                            <td>@item.RfUnit?.Department</td>
+                                            <td>@item.Motor?.Department</td>
                                             <td>@item.Motor?.MotorId</td>
                                             <td>@item.Motor?.Make @item.Motor?.Model</td>
                                             <td>@item.AssignmentDate.ToString("MM/dd/yyyy")</td>
@@ -193,8 +193,6 @@
                                     <tr>
                                         <th>RF Number</th>
                                         <th>IP Address</th>
-                                        <th>Department</th>
-                                        <th>Equipment Type</th>
                                         <th>Screen Size</th>
                                     </tr>
                                 </thead>
@@ -204,8 +202,6 @@
                                         <tr>
                                             <td class="fw-semibold">@item.RfNumber</td>
                                             <td>@item.IpAddress</td>
-                                            <td>@item.Department</td>
-                                            <td>@item.EquipmentType</td>
                                             <td>@item.ScreenSize</td>
                                         </tr>
                                     }
@@ -244,7 +240,6 @@
                                     <tr>
                                         <th>RF Number</th>
                                         <th>Location</th>
-                                        <th>Department</th>
                                         <th>Serial Number</th>
                                         <th>Comments</th>
                                     </tr>
@@ -255,7 +250,6 @@
                                         <tr>
                                             <td class="fw-semibold">@item.RfNumber</td>
                                             <td>@item.Location</td>
-                                            <td>@item.Department</td>
                                             <td>@item.SerialNumber</td>
                                             <td>@item.Comments</td>
                                         </tr>
@@ -295,7 +289,6 @@
                                     <tr>
                                         <th>RF Number</th>
                                         <th>Location</th>
-                                        <th>Department</th>
                                         <th>Serial Number</th>
                                         <th>Comments</th>
                                     </tr>
@@ -306,7 +299,6 @@
                                         <tr>
                                             <td class="fw-semibold">@item.RfNumber</td>
                                             <td>@item.Location</td>
-                                            <td>@item.Department</td>
                                             <td>@item.SerialNumber</td>
                                             <td>@item.Comments</td>
                                         </tr>
@@ -346,10 +338,8 @@
                                     <tr>
                                         <th>RF Number</th>
                                         <th>Location</th>
-                                        <th>Department</th>
                                         <th>IP Address</th>
                                         <th>Serial Number</th>
-                                        <th>Equipment Type</th>
                                         <th>Comments</th>
                                     </tr>
                                 </thead>
@@ -359,10 +349,8 @@
                                         <tr>
                                             <td class="fw-semibold">@item.RfNumber</td>
                                             <td>@item.Location</td>
-                                            <td>@item.Department</td>
                                             <td>@item.IpAddress</td>
                                             <td>@item.SerialNumber</td>
-                                            <td>@item.EquipmentType</td>
                                             <td>@item.Comments</td>
                                         </tr>
                                     }

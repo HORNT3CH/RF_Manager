@@ -1,0 +1,173 @@
+﻿@model RF_Manager.ViewModels.RfDeviceHoldingDashboardViewModel
+
+@{
+    ViewData["Title"] = "RF Holding";
+}
+
+<div class="container py-4">
+    <div class="card page-header-card mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <div>
+                    <h2 class="page-title">RF Holding Dashboard</h2>
+                    <p class="page-subtitle">Manage RF devices that are not configured, out for repair, or awaiting deployment.</p>
+                </div>
+                <div>
+                    <a asp-action="Create" class="btn btn-primary btn-lg">Add Holding Item</a>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4 col-lg-3">
+                    <label asp-for="SelectedLocation" class="form-label fw-semibold">Warehouse</label>
+                    <select asp-for="SelectedLocation" asp-items="Model.LocationOptions" class="form-select" onchange="this.form.submit()"></select>
+                </div>
+
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-outline-primary">Apply</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <span class="badge bg-dark fs-6">Showing Warehouse: @Model.SelectedLocation</span>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-2">
+            <div class="card dashboard-card dashboard-card-storage h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">Not Configured</div>
+                    <div class="dashboard-value">@Model.NotConfiguredCount</div>
+                    <div class="dashboard-subtext">Devices awaiting setup</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-2">
+            <div class="card dashboard-card dashboard-card-repair h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">Out For Repair</div>
+                    <div class="dashboard-value">@Model.OutForRepairCount</div>
+                    <div class="dashboard-subtext">Devices sent out</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-2">
+            <div class="card dashboard-card dashboard-card-active h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">Fixed In House</div>
+                    <div class="dashboard-value">@Model.FixedInHouseCount</div>
+                    <div class="dashboard-subtext">Ready for next step</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card dashboard-card dashboard-card-outofservice h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">Ready To Configure</div>
+                    <div class="dashboard-value">@Model.ReadyToConfigureCount</div>
+                    <div class="dashboard-subtext">Needs configuration work</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card dashboard-card dashboard-card-assigned h-100">
+                <div class="card-body">
+                    <div class="dashboard-label">Ready To Deploy</div>
+                    <div class="dashboard-value">@Model.ReadyToDeployCount</div>
+                    <div class="dashboard-subtext">Can be moved back into service</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card section-card">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-1">Holding Items</h4>
+                    <p class="text-muted mb-0">Open holding records for @Model.SelectedLocation.</p>
+                </div>
+                <span class="badge bg-primary rounded-pill fs-6">@Model.Items.Count</span>
+            </div>
+        </div>
+
+        <div class="card-body pt-3">
+            @if (Model.Items.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle table-modern">
+                        <thead>
+                            <tr>
+                                <th>Warehouse</th>
+                                <th>Status</th>
+                                <th>Serial Number</th>
+                                <th>IP Address</th>
+                                <th>Screen Size</th>
+                                <th>Date Entered</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>@item.Location</td>
+                                    <td>
+                                        @if (item.HoldingStatus == RF_Manager.Models.RfHoldingStatus.NotConfigured)
+                                        {
+                                            <span class="badge bg-secondary">Not Configured</span>
+                                        }
+                                        else if (item.HoldingStatus == RF_Manager.Models.RfHoldingStatus.OutForRepair)
+                                        {
+                                            <span class="badge bg-danger">Out For Repair</span>
+                                        }
+                                        else if (item.HoldingStatus == RF_Manager.Models.RfHoldingStatus.FixedInHouse)
+                                        {
+                                            <span class="badge bg-success">Fixed In House</span>
+                                        }
+                                        else if (item.HoldingStatus == RF_Manager.Models.RfHoldingStatus.ReadyToConfigure)
+                                        {
+                                            <span class="badge bg-warning text-dark">Ready To Configure</span>
+                                        }
+                                        else if (item.HoldingStatus == RF_Manager.Models.RfHoldingStatus.ReadyToDeploy)
+                                        {
+                                            <span class="badge bg-primary">Ready To Deploy</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-dark">Scrapped</span>
+                                        }
+                                    </td>
+                                    <td class="fw-semibold">@item.SerialNumber</td>
+                                    <td>@item.IpAddress</td>
+                                    <td>@item.ScreenSize</td>
+                                    <td>@item.DateEntered.ToShortDateString()</td>
+                                    <td class="text-end action-btns">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Details</a>
+                                        <a asp-action="ReturnToActive" asp-route-id="@item.Id" class="btn btn-sm btn-outline-success">Return To Active</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-light border mb-0">
+                    No RF holding items found for @Model.SelectedLocation.
+                </div>
+            }
+        </div>
+    </div>
+</div>

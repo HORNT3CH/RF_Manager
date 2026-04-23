@@ -30,6 +30,10 @@ namespace RF_Manager.Models
         [Display(Name = "Warehouse")]
         public CompanyLocation Location { get; set; }
 
+        [Display(Name = "Department")]
+        [StringLength(100)]
+        public string? Department { get; set; }
+
         public ICollection<RfAssignment>? RfAssignments { get; set; }
     }
 }

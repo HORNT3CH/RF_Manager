@@ -22,9 +22,6 @@
                     <div><strong>Location:</strong> @Model.Location</div>
                 </div>
                 <div class="col-md-6">
-                    <div><strong>Department:</strong> @Model.Department</div>
-                </div>
-                <div class="col-md-6">
                     <div><strong>IP Address:</strong> @Model.IpAddress</div>
                 </div>
                 <div class="col-md-6">
@@ -37,9 +34,6 @@
                     <div><strong>Status:</strong> @Model.Status</div>
                 </div>
                 <div class="col-md-6">
-                    <div><strong>Equipment Type:</strong> @Model.EquipmentType</div>
-                </div>
-                <div class="col-md-6">
                     <div><strong>Assigned:</strong> @(Model.IsAssigned ? "Yes" : "No")</div>
                 </div>
                 <div class="col-12">
@@ -49,7 +43,7 @@
             </div>
 
             <div class="mt-4 d-flex gap-2">
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>                
                 <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
             </div>
         </div>
