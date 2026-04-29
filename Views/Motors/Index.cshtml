@@ -65,6 +65,7 @@
                         <tbody>
                             @foreach (var item in Model.Motors)
                             {
+                                var isAssigned = item.RfAssignments?.Any(a => a.ReturnedDate == null) ?? false;
                                 <tr>
                                     <td>@item.Location</td>
                                     <td class="fw-semibold">@item.MotorId</td>
@@ -74,9 +75,17 @@
                                     <td>@item.SerialNumber</td>
                                     <td>@item.EquipmentType</td>
                                     <td class="text-end action-btns">
-                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
                                         <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Details</a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+
+                                        @if (!isAssigned)
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small ms-2">🔒 In Use</span>
+                                        }
                                     </td>
                                 </tr>
                             }

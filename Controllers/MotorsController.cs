@@ -33,6 +33,7 @@ namespace RF_Manager.Controllers
                     .ToList(),
 
                 Motors = await _context.Motors
+                    .Include(m => m.RfAssignments)
                     .Where(m => m.Location == selectedLocation)
                     .OrderBy(m => m.MotorId)
                     .ToListAsync()
@@ -76,14 +77,37 @@ namespace RF_Manager.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,MotorId,Make,Model,SerialNumber,EquipmentType,Location,Department")] Motor motor)
         {
-            if (ModelState.IsValid)
+            motor.MotorId = motor.MotorId?.Trim().ToUpper();
+
+            if (await _context.Motors.AnyAsync(m => m.MotorId == motor.MotorId))
+            {
+                ModelState.AddModelError(nameof(motor.MotorId), "That Motor ID already exists. Please enter a different Motor ID.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(motor);
+            }
+
+            try
             {
                 _context.Add(motor);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index), new { selectedLocation = motor.Location });
             }
+            catch (DbUpdateException ex)
+            {
+                if (ex.InnerException?.Message.Contains("IX_Motors_MotorId") == true
+                    || ex.InnerException?.Message.Contains("duplicate") == true
+                    || ex.InnerException?.Message.Contains("2601") == true
+                    || ex.InnerException?.Message.Contains("2627") == true)
+                {
+                    ModelState.AddModelError(nameof(motor.MotorId), "That Motor ID already exists. Please enter a different Motor ID.");
+                    return View(motor);
+                }
 
-            return View(motor);
+                throw;
+            }
         }
 
         // GET: Motors/Edit/5
@@ -106,34 +130,79 @@ namespace RF_Manager.Controllers
         // POST: Motors/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,MotorId,Make,Model,SerialNumber,EquipmentType,Location,Department")] Motor motor)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,MotorId,Make,Model,SerialNumber,EquipmentType,Location,Department")] Motor formModel)
         {
-            if (id != motor.Id)
+            if (id != formModel.Id)
             {
                 return NotFound();
             }
 
+            formModel.MotorId = formModel.MotorId?.Trim().ToUpper();
+
+            var existingMotor = await _context.Motors
+                .FirstOrDefaultAsync(m => m.Id == id);
+
+            if (existingMotor == null)
+            {
+                return NotFound();
+            }
+
+            if (await _context.Motors.AnyAsync(m => m.MotorId == formModel.MotorId && m.Id != formModel.Id))
+            {
+                ModelState.AddModelError(nameof(formModel.MotorId), "That Motor ID already exists. Please enter a different Motor ID.");
+            }
+
             if (!ModelState.IsValid)
             {
-                return View(motor);
+                return View(formModel);
             }
 
             try
             {
-                _context.Update(motor);
+                var hasOpenAssignment = await _context.RfAssignments
+                    .AnyAsync(a => a.MotorId == existingMotor.Id && a.ReturnedDate == null);
+
+                if (hasOpenAssignment)
+                {
+                    ModelState.AddModelError("", "Cannot edit a motor that is currently assigned.");
+                    return View(formModel);
+                }
+
+                existingMotor.MotorId = formModel.MotorId;
+                existingMotor.Make = formModel.Make;
+                existingMotor.Model = formModel.Model;
+                existingMotor.SerialNumber = formModel.SerialNumber;
+                existingMotor.EquipmentType = formModel.EquipmentType;
+                existingMotor.Location = formModel.Location;
+                existingMotor.Department = formModel.Department;
+
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!MotorExists(motor.Id))
+                if (!await _context.Motors.AnyAsync(e => e.Id == formModel.Id))
                 {
                     return NotFound();
+                }
+
+                ModelState.AddModelError("", "This motor was changed by another process. Please reload the page and try again.");
+                return View(formModel);
+            }
+            catch (DbUpdateException ex)
+            {
+                if (ex.InnerException?.Message.Contains("IX_Motors_MotorId") == true
+                    || ex.InnerException?.Message.Contains("duplicate") == true
+                    || ex.InnerException?.Message.Contains("2601") == true
+                    || ex.InnerException?.Message.Contains("2627") == true)
+                {
+                    ModelState.AddModelError(nameof(formModel.MotorId), "That Motor ID already exists. Please enter a different Motor ID.");
+                    return View(formModel);
                 }
 
                 throw;
             }
 
-            return RedirectToAction(nameof(Index), new { selectedLocation = motor.Location });
+            return RedirectToAction(nameof(Index), new { selectedLocation = existingMotor.Location });
         }
 
         // GET: Motors/Delete/5

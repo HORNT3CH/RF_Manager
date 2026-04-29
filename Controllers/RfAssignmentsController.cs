@@ -17,6 +17,36 @@ namespace RF_Manager.Controllers
             _context = context;
         }
 
+        private async Task SendRfOutForRepairEmailAsync(RfUnit rfUnit, string triggeredFrom)
+        {
+            var rfNumber = rfUnit.RfNumber ?? string.Empty;
+            var serialNumber = rfUnit.SerialNumber ?? string.Empty;
+            var ipAddress = rfUnit.IpAddress ?? string.Empty;
+            var location = rfUnit.Location.ToString();
+            var screenSize = rfUnit.ScreenSize ?? string.Empty;
+            var comments = rfUnit.Comments ?? string.Empty;
+
+            var sql = @"
+        EXEC dbo.usp_EmailRfOutForRepair
+            @RfNumber = {0},
+            @SerialNumber = {1},
+            @IpAddress = {2},
+            @Location = {3},
+            @ScreenSize = {4},
+            @Comments = {5},
+            @TriggeredFrom = {6}";
+
+            await _context.Database.ExecuteSqlRawAsync(
+                sql,
+                rfNumber,
+                serialNumber,
+                ipAddress,
+                location,
+                screenSize,
+                comments,
+                triggeredFrom);
+        }
+
         public async Task<IActionResult> Index(CompanyLocation selectedLocation = CompanyLocation.Hesperia)
         {
             var vm = new RfAssignmentsDashboardViewModel
@@ -346,6 +376,8 @@ namespace RF_Manager.Controllers
             }
 
             await _context.SaveChangesAsync();
+
+            await SendRfOutForRepairEmailAsync(rfUnit, "RfAssignments.MarkOutForRepair");
 
             return RedirectToAction(nameof(Index), new { selectedLocation = location });
         }
